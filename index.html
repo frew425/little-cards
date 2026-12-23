@@ -218,9 +218,9 @@ body{
 .stk.can{background:var(--panel);box-shadow:0 3px 0 #CDB993,0 5px 10px rgba(80,55,20,.14)}
 .stk.can .sart{opacity:.8;filter:grayscale(.35)}
 .stk.has{background:#EAD9BA}
-.cost{display:flex;gap:2px;height:16%;margin-top:1%}
-.cost svg{height:100%;width:auto;aspect-ratio:1;display:block}
-.stk:not(.can) .cost{opacity:.45}
+.cost{display:flex;align-items:center;gap:3px;font-family:var(--num);font-weight:600;font-size:clamp(14px,3cqmin,24px);line-height:1.1;color:var(--ink)}
+.cost svg{height:1.1em;width:1.1em;display:block}
+.stk:not(.can) .cost{opacity:.65}
 .stk.new .sart{animation:newst .8s cubic-bezier(.3,1.6,.5,1)}
 @keyframes newst{from{transform:scale(.2) rotate(-40deg)}50%{transform:scale(1.35) rotate(8deg)}}
 .stk.wig .sart{animation:wigst .5s ease-in-out}
@@ -637,7 +637,7 @@ const store={
 let level=Math.max(1,Math.floor(store.get('sol.level',1))||1);
 let coins=Math.max(0,Math.floor(store.get('sol.coins',0))||0);
 let owned=[].concat(store.get('sol.stickers',[])||[]).filter(k=>STICKERS.ART[k]);
-const WIN=3,PRICE=3;
+const WIN=3,PRICE=10;
 let soundOn=store.get('sol.sound',true),voiceOn=store.get('sol.voice',true);
 const CHEERS=['You sorted it!','All tidy!','Nice sorting!','Card champ!','Super sorter!'];
 /*LINES-START*/
@@ -788,7 +788,7 @@ function build(fresh){
   }
   if(!ok){groups=chooseGroups(cfg.need.length);const d=deal(cfg,groups);D=d.D;S=d.s;save()}
   scene.querySelectorAll('.kc,.spot').forEach(x=>x.remove());
-  makeSpots();makeCards();measure();
+  makeSpots();makeCards();measure();scene.classList.remove('fade');
   const start=geo.stock||{x:(W-geo.cw)/2,y:H};
   els.forEach(el=>{el.style.transition='none';el.style.transform=`translate(${start.x}px,${start.y}px)`});
   void scene.offsetWidth;els.forEach(el=>el.style.transition='');
@@ -980,7 +980,7 @@ function flyCoin(from,to,done){
 }
 function drawBook(){
   $('grid').innerHTML=STICKERS.ALL.map(k=>{const has=owned.includes(k),n=STICKERS.ART[k].n;
-    return `<button class="stk${has?' has':coins>=PRICE?' can':''}" data-k="${k}" aria-label="${n}${has?'':', locked'}"><span class="sart">${STICKERS.sSVG(k)}</span>${has?'':`<span class="cost">${STICKERS.COIN.repeat(PRICE)}</span>`}</button>`}).join('');
+    return `<button class="stk${has?' has':coins>=PRICE?' can':''}" data-k="${k}" aria-label="${n}${has?'':`, ${PRICE} coins`}"><span class="sart">${STICKERS.sSVG(k)}</span>${has?'':`<span class="cost">${STICKERS.COIN}<b>${PRICE}</b></span>`}</button>`}).join('');
 }
 function openBook(fromWin){
   won=!!fromWin;hideHint();sel=null;if(S&&!won)render();shown=coins;drawCoins();drawBook();$('book').hidden=false;
@@ -992,8 +992,8 @@ $('grid').addEventListener('click',ev=>{
   if(owned.includes(k)){again(b,'wig');tick();talk('s_'+k);return}
   if(coins<PRICE){bump();again(b,'no');talk('poor');return}
   buying=true;coins-=PRICE;owned.push(k);store.set('sol.coins',coins);store.set('sol.stickers',owned);
-  for(let i=0;i<PRICE;i++)setTimeout(()=>{shown--;drawCoins(true);tick();flyCoin(document.querySelector('#book .purse'),b,coinSnd)},i*220);
-  setTimeout(()=>{buying=false;drawBook();$('grid').querySelector(`[data-k="${k}"]`).classList.add('new');chime();talk('got_'+k);again($('bookPlay'),'nudge')},PRICE*220+620);
+  for(let i=0;i<PRICE;i++)setTimeout(()=>{shown--;drawCoins(true);tick();flyCoin(document.querySelector('#book .purse'),b,coinSnd)},i*110);
+  setTimeout(()=>{buying=false;drawBook();$('grid').querySelector(`[data-k="${k}"]`).classList.add('new');chime();talk('got_'+k);again($('bookPlay'),'nudge')},PRICE*110+620);
 });
 $('stickers').addEventListener('click',()=>{if(!busy)openBook()});
 $('purse').addEventListener('click',()=>{if(!busy)openBook()});
